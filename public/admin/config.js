@@ -30,7 +30,7 @@
  * n8n eine längere Laufzeit zurückgibt.
  */
 window.AURELIA_ADMIN_CONFIG = {
-  AUTH_WEBHOOK_URL: "",
-  CAMPAIGN_WEBHOOK_URL: "",
+  AUTH_WEBHOOK_URL: "https://calp.app.n8n.cloud/webhook/restaurant-admin-login",
+  CAMPAIGN_WEBHOOK_URL: "https://calp.app.n8n.cloud/webhook/restaurant-admin-campaign",
   SESSION_MAX_MINUTES: 30
 };

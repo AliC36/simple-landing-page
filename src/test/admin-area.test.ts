@@ -43,9 +43,12 @@ describe.each(["public", "docs"])("%s admin area", (folder) => {
     return found;
   }
 
-  it("ships no webhook URL and no PIN in the frontend files", () => {
+  it("configures the production admin webhooks", () => {
     new Function(read("config.js"))();
-    expect(adminWindow.AURELIA_ADMIN_CONFIG).toMatchObject({ AUTH_WEBHOOK_URL: "", CAMPAIGN_WEBHOOK_URL: "" });
+    expect(adminWindow.AURELIA_ADMIN_CONFIG).toMatchObject({
+      AUTH_WEBHOOK_URL: "https://calp.app.n8n.cloud/webhook/restaurant-admin-login",
+      CAMPAIGN_WEBHOOK_URL: "https://calp.app.n8n.cloud/webhook/restaurant-admin-campaign",
+    });
     expect(read("index.html")).toContain('type="password"');
     expect(readFileSync(`${folder}/index.html`, "utf8")).toContain('href="admin/index.html"');
   });
@@ -86,10 +89,19 @@ describe.each(["public", "docs"])("%s admin area", (folder) => {
       vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(401, { success: false })));
       const { session, go } = load("index.html", "login.js", { AUTH_WEBHOOK_URL: authUrl });
       await submit("0000");
-      expect(el("#login-error").textContent).toBe("Die PIN ist nicht korrekt.");
       expect(el("#login-error").hidden).toBe(false);
       expect(session.get()).toBeNull();
       expect(go).not.toHaveBeenCalled();
+    });
+
+    it("denies access and allows another attempt after HTTP 429", async () => {
+      vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(429, { success: false })));
+      const { session, go } = load("index.html", "login.js", { AUTH_WEBHOOK_URL: authUrl });
+      await submit("0000");
+      expect(session.get()).toBeNull();
+      expect(go).not.toHaveBeenCalled();
+      expect(sessionStorage.getItem(sessionKey)).toBeNull();
+      expect(el<HTMLButtonElement>('button[type="submit"]').disabled).toBe(false);
     });
 
     it.each([

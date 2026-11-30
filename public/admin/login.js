@@ -52,9 +52,9 @@
         pin.value = "";
         session.go("dashboard.html");
       } else if (response.status === 401 || response.status === 403 || (response.status === 200 && data && data.success === false)) {
-        fail("Die PIN ist nicht korrekt.");
+        fail("Ungültiger PIN. Bitte versuche es erneut.");
       } else if (response.status === 429) {
-        fail("Zu viele Versuche. Bitte warte einen Moment und versuche es erneut.");
+        fail("Zu viele Anmeldeversuche. Bitte versuche es später erneut.");
       } else {
         fail("Die Anmeldung hat leider nicht geklappt. Bitte versuche es erneut.");
       }
