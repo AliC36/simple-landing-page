@@ -16,11 +16,12 @@ export const Route = createFileRoute("/")({
   component: Index,
 });
 
-function Index() {
+export function Index() {
   const [done, setDone] = useState(false);
   const [name, setName] = useState("");
   const [sending, setSending] = useState(false);
   const [error, setError] = useState("");
+  const [emailError, setEmailError] = useState("");
 
   async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
@@ -34,6 +35,7 @@ function Index() {
       return;
     }
     setError("");
+    setEmailError("");
     setSending(true);
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 30000);
@@ -44,10 +46,27 @@ function Index() {
         body: JSON.stringify({ Vorname: firstName, Email: email }),
         signal: controller.signal,
       });
-      if (!response.ok) throw new Error(`Webhook HTTP ${response.status}`);
-      form.reset();
-      setName("");
-      setDone(true);
+      let data: { success?: boolean; message?: string } | null = null;
+      try {
+        data = (await response.json()) as { success?: boolean; message?: string };
+      } catch {
+        data = null;
+      }
+      if (response.status === 200 && data && data.success === true) {
+        form.reset();
+        setName("");
+        setDone(true);
+      } else if (
+        response.status === 409 &&
+        data &&
+        data.success === false &&
+        typeof data.message === "string" &&
+        data.message
+      ) {
+        setEmailError(data.message);
+      } else {
+        throw new Error(`Unexpected webhook response ${response.status}`);
+      }
     } catch {
       setError("Das Senden hat leider nicht geklappt. Bitte versuche es erneut.");
     } finally {
@@ -90,7 +109,9 @@ function Index() {
                 <div>
                   <label htmlFor="email" className="text-sm font-medium">E-Mail</label>
                   <input id="email" name="email" type="email" required
+                    onChange={() => setEmailError("")}
                     className="mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3.5 outline-hidden focus:border-primary" />
+                  {emailError && <p role="alert" className="mt-2 text-sm text-destructive">{emailError}</p>}
                 </div>
                 <label className="flex gap-3 text-sm text-muted-foreground">
                   <input type="checkbox" required className="mt-0.5 size-5 shrink-0 accent-primary" />

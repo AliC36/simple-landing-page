@@ -39,6 +39,7 @@ input:focus { border-color: var(--gold); }
 .check { display: flex; gap: .75rem; color: var(--muted); font-weight: 400; line-height: 1.5; margin-bottom: 1.25rem; }
 .check input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin-top: .15rem; accent-color: var(--gold); }
 .error { color: #f08a7a; font-size: .875rem; margin-bottom: 1rem; }
+.field-error { margin-top: -.75rem; margin-bottom: 1.25rem; }
 button {
   background: var(--gold); color: var(--bg); border: 0; border-radius: 1rem; padding: 1rem;
   font-size: 1.125rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity .2s;

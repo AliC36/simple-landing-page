@@ -7,6 +7,7 @@ document.getElementById("voucher-form").addEventListener("submit", async functio
   var email = document.getElementById("email").value.trim();
   var consent = document.getElementById("consent").checked;
   var error = document.getElementById("error");
+  var emailError = document.getElementById("email-error");
 
   var msg = "";
   if (!name) msg = "Bitte gib deinen Vornamen ein.";
@@ -15,6 +16,7 @@ document.getElementById("voucher-form").addEventListener("submit", async functio
 
   if (msg) { error.textContent = msg; error.hidden = false; return; }
   error.hidden = true;
+  emailError.hidden = true;
   button.disabled = true;
   button.textContent = "Wird gesendet...";
   form.setAttribute("aria-busy", "true");
@@ -28,11 +30,19 @@ document.getElementById("voucher-form").addEventListener("submit", async functio
       body: JSON.stringify({ Vorname: name, Email: email }),
       signal: controller.signal
     });
-    if (!response.ok) throw new Error("Webhook HTTP " + response.status);
-    form.reset();
-    document.getElementById("thanks-title").textContent = "Grazie, " + name + "!";
-    document.getElementById("form-view").hidden = true;
-    document.getElementById("thanks-view").hidden = false;
+    var data = null;
+    try { data = await response.json(); } catch (parseError) { data = null; }
+    if (response.status === 200 && data && data.success === true) {
+      form.reset();
+      document.getElementById("thanks-title").textContent = "Grazie, " + name + "!";
+      document.getElementById("form-view").hidden = true;
+      document.getElementById("thanks-view").hidden = false;
+    } else if (response.status === 409 && data && data.success === false && typeof data.message === "string" && data.message) {
+      emailError.textContent = data.message;
+      emailError.hidden = false;
+    } else {
+      throw new Error("Unexpected webhook response " + response.status);
+    }
   } catch (err) {
     error.textContent = "Das Senden hat leider nicht geklappt. Bitte versuche es erneut.";
     error.hidden = false;
