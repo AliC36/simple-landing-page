@@ -38,7 +38,9 @@
             <label for="nachricht">Nachricht</label>
             <span id="nachricht-count" class="count">0 / 2000</span>
           </div>
-          <textarea id="nachricht" name="nachricht" rows="9" maxlength="2000" required></textarea>
+          <p id="greeting-hint" class="greeting-hint">Die Anrede wird automatisch für jeden Gast personalisiert.</p>
+          <p class="fixed-greeting">Hallo [Name],</p>
+          <textarea id="nachricht" name="nachricht" rows="9" maxlength="2000" aria-describedby="greeting-hint" required></textarea>
 
           <p id="campaign-status" class="status" role="alert" hidden></p>
           <button id="send-button" type="submit">Kampagne versenden</button>
@@ -50,7 +52,9 @@
             <p class="mail-from">Von: Trattoria Aurelia</p>
             <p id="preview-subject" class="mail-subject"></p>
             <div class="mail-line"></div>
+            <p class="mail-greeting">Hallo Max,</p>
             <p id="preview-body" class="mail-body"></p>
+            <p class="mail-footer">Wenn du keine weiteren Angebote erhalten möchtest, kannst du uns jederzeit per Antwort auf diese E-Mail um deine Abmeldung bitten.</p>
           </div>
         </aside>
       </div>

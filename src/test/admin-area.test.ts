@@ -195,6 +195,23 @@ describe.each(["public", "docs"])("%s admin area", (folder) => {
       expect(el<HTMLInputElement>("#betreff").value).toBe("");
     });
 
+    it("submits only the staff-written message without automatic email content", async () => {
+      const fetchMock = vi.fn().mockResolvedValue(reply(200, { success: true }));
+      vi.stubGlobal("fetch", fetchMock);
+      open();
+      fill();
+      el<HTMLTextAreaElement>("#nachricht").value = "  Am Freitag gibt es Live-Musik.\nWir freuen uns auf dich!  ";
+      el("#nachricht").dispatchEvent(new Event("input"));
+      await send();
+      expect(fetchMock).toHaveBeenCalledWith(campaignUrl, expect.objectContaining({
+        body: JSON.stringify({
+          token: "tok-1",
+          Betreff: "Sommerabend",
+          Nachricht: "Am Freitag gibt es Live-Musik.\nWir freuen uns auf dich!",
+        }),
+      }));
+    });
+
     it.each([
       ["200 without success", reply(200, {})],
       ["a server error", reply(500, { success: true })],
