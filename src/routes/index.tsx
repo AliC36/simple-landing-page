@@ -52,18 +52,15 @@ export function Index() {
       } catch {
         data = null;
       }
-      if (response.status === 200 && data && data.success === true) {
+      // 409 = email already used: handled before the generic !response.ok check.
+      if (response.status === 409) {
+        setEmailError("Diese E-Mail-Adresse wurde bereits verwendet.");
+      } else if (!response.ok) {
+        throw new Error(`Webhook request failed with status ${response.status}`);
+      } else if (response.status === 200 && data && data.success === true) {
         form.reset();
         setName("");
         setDone(true);
-      } else if (
-        response.status === 409 &&
-        data &&
-        data.success === false &&
-        typeof data.message === "string" &&
-        data.message
-      ) {
-        setEmailError(data.message);
       } else {
         throw new Error(`Unexpected webhook response ${response.status}`);
       }

@@ -67,8 +67,24 @@ describe.each(["public", "docs"])("%s voucher webhook", (folder) => {
   });
 
   it.each([
+    ["a broken body", { status: 409, ok: false, json: async () => { throw new Error("invalid json"); } }],
+    ["an empty body", { status: 409, ok: false, json: async () => null }],
+    ["success true in the body", reply(409, { success: true, message: "Dein Gutschein wurde erfolgreich versendet." })],
+  ])("shows the duplicate email message for a 409 with %s", async (_label, body) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(body));
+    const { form, name, button, emailError } = setup();
+    form.dispatchEvent(new Event("submit", { cancelable: true }));
+    await vi.waitFor(() => expect(button.disabled).toBe(false));
+    expect(emailError.hidden).toBe(false);
+    expect(emailError.textContent).toBe("Diese E-Mail-Adresse wurde bereits verwendet.");
+    expect(document.getElementById("error")?.hidden).toBe(true);
+    expect(document.getElementById("thanks-view")?.hidden).toBe(true);
+    expect(document.getElementById("form-view")?.hidden).toBe(false);
+    expect(name.value).toBe(" Ali ");
+  });
+
+  it.each([
     ["200 without success", reply(200, { success: false, message: "Diese E-Mail-Adresse wurde bereits verwendet." })],
-    ["409 with success", reply(409, { success: true, message: "Dein Gutschein wurde erfolgreich versendet." })],
     ["200 with a broken body", { status: 200, ok: true, json: async () => { throw new Error("invalid json"); } }],
   ])("keeps the form for a %s reply", async (_label, body) => {
     const fetchMock = vi.fn().mockResolvedValue(body);

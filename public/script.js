@@ -32,14 +32,17 @@ document.getElementById("voucher-form").addEventListener("submit", async functio
     });
     var data = null;
     try { data = await response.json(); } catch (parseError) { data = null; }
-    if (response.status === 200 && data && data.success === true) {
+    // 409 = email already used: handled before the generic !response.ok check.
+    if (response.status === 409) {
+      emailError.textContent = "Diese E-Mail-Adresse wurde bereits verwendet.";
+      emailError.hidden = false;
+    } else if (!response.ok) {
+      throw new Error("Webhook request failed with status " + response.status);
+    } else if (response.status === 200 && data && data.success === true) {
       form.reset();
       document.getElementById("thanks-title").textContent = "Grazie, " + name + "!";
       document.getElementById("form-view").hidden = true;
       document.getElementById("thanks-view").hidden = false;
-    } else if (response.status === 409 && data && data.success === false && typeof data.message === "string" && data.message) {
-      emailError.textContent = data.message;
-      emailError.hidden = false;
     } else {
       throw new Error("Unexpected webhook response " + response.status);
     }

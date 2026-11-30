@@ -50,8 +50,23 @@ describe("voucher form responses", () => {
   });
 
   it.each([
+    ["a broken body", { status: 409, ok: false, json: async () => { throw new Error("invalid json"); } }],
+    ["success true in the body", reply(409, { success: true, message: "Dein Gutschein wurde erfolgreich versendet." })],
+  ])("shows the duplicate email message for a 409 with %s", async (_label, body) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(body));
+    render(<Index />);
+    fillAndSubmit();
+
+    expect(await screen.findByText("Diese E-Mail-Adresse wurde bereits verwendet.")).toBeInTheDocument();
+    expect(screen.queryByText(/Das Senden hat leider nicht geklappt/)).toBeNull();
+    expect(screen.queryByText(/Grazie/)).toBeNull();
+    expect(screen.getByLabelText("E-Mail")).toHaveValue("ali@example.com");
+    expect(submitButton()).toBeEnabled();
+  });
+
+  it.each([
     ["200 without success", reply(200, { success: false, message: "Diese E-Mail-Adresse wurde bereits verwendet." })],
-    ["409 with success", reply(409, { success: true, message: "Dein Gutschein wurde erfolgreich versendet." })],
+    ["200 with a broken body", { status: 200, ok: true, json: async () => { throw new Error("invalid json"); } }],
   ])("keeps the form for a %s reply", async (_label, body) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(body));
     render(<Index />);
