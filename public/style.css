@@ -1,0 +1,49 @@
+:root {
+  --bg: #1c1815;
+  --card: #25201c;
+  --input-bg: #1c1815;
+  --text: #f5efe3;
+  --muted: #c4bcae;
+  --gold: #d6a556;
+  --terracotta: #b8684a;
+  --border: #3b3530;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: "Inter", system-ui, sans-serif;
+  min-height: 100vh;
+}
+.wrap { max-width: 28rem; margin: 0 auto; padding: 2.5rem 1rem; }
+.head { text-align: center; }
+.eyebrow { font-family: "Playfair Display", Georgia, serif; color: var(--gold); letter-spacing: .4em; font-size: .875rem; }
+h1 { font-family: "Playfair Display", Georgia, serif; font-size: 3rem; font-weight: 600; margin-top: .75rem; }
+.line { width: 4rem; height: 1px; background: var(--gold); margin: 1.5rem auto 0; }
+.card {
+  margin-top: 2.5rem; background: var(--card); border: 1px solid var(--border);
+  border-radius: 1.5rem; padding: 2rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,.5);
+}
+.badge {
+  display: inline-block; background: var(--terracotta); color: #fff;
+  font-size: .75rem; font-weight: 700; letter-spacing: .05em; padding: .3rem .8rem; border-radius: 999px;
+}
+h2 { font-family: "Playfair Display", Georgia, serif; font-size: 1.5rem; line-height: 1.35; margin-top: 1.25rem; font-weight: 500; }
+form { margin-top: 1.5rem; display: flex; flex-direction: column; }
+label { font-size: .875rem; font-weight: 500; margin-bottom: .5rem; }
+input[type="text"], input[type="email"] {
+  width: 100%; background: var(--input-bg); color: var(--text); border: 1px solid var(--border);
+  border-radius: 1rem; padding: .9rem 1rem; font-size: 1rem; margin-bottom: 1.25rem; outline: none;
+}
+input:focus { border-color: var(--gold); }
+.check { display: flex; gap: .75rem; color: var(--muted); font-weight: 400; line-height: 1.5; margin-bottom: 1.25rem; }
+.check input { width: 1.25rem; height: 1.25rem; flex-shrink: 0; margin-top: .15rem; accent-color: var(--gold); }
+.error { color: #f08a7a; font-size: .875rem; margin-bottom: 1rem; }
+button {
+  background: var(--gold); color: var(--bg); border: 0; border-radius: 1rem; padding: 1rem;
+  font-size: 1.125rem; font-weight: 600; cursor: pointer; font-family: inherit; transition: opacity .2s;
+}
+button:hover { opacity: .9; }
+.muted { color: var(--muted); margin-top: .75rem; }
+.note { text-align: center; color: var(--muted); font-size: .875rem; margin-top: 1.5rem; }
+@media (max-width: 480px) { .card { padding: 1.5rem; } h1 { font-size: 2.5rem; } }

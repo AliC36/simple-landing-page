@@ -1,0 +1,53 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>Trattoria Aurelia – Gratis-Vorspeise sichern</title>
+  <meta name="description" content="Sichere dir jetzt deine Gratis-Vorspeise in der Trattoria Aurelia." />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <main class="wrap">
+    <header class="head">
+      <p class="eyebrow">WILLKOMMEN IM</p>
+      <h1>Trattoria Aurelia</h1>
+      <div class="line"></div>
+    </header>
+
+    <section class="card">
+      <span class="badge">GRATIS-VORSPEISE</span>
+
+      <div id="form-view">
+        <h2>Schön, dass du heute bei uns am Tisch sitzt – sichere dir jetzt deine Gratis-Vorspeise!</h2>
+        <form id="voucher-form" novalidate>
+          <label for="vorname">Vorname</label>
+          <input id="vorname" name="vorname" type="text" required />
+
+          <label for="email">E-Mail</label>
+          <input id="email" name="email" type="email" required />
+
+          <label class="check">
+            <input id="consent" type="checkbox" required />
+            <span>Ich möchte meinen Gutschein per E-Mail erhalten und bin einverstanden, gelegentlich über Aktionen des Restaurants informiert zu werden. Abmeldung jederzeit möglich.</span>
+          </label>
+
+          <p id="error" class="error" hidden></p>
+          <button type="submit">Gutschein jetzt sichern</button>
+        </form>
+      </div>
+
+      <div id="thanks-view" hidden>
+        <h2 id="thanks-title">Grazie!</h2>
+        <p class="muted">Dein Gutschein ist unterwegs – schau gleich in dein E-Mail-Postfach.</p>
+      </div>
+    </section>
+
+    <p class="note">✉️ Dein Gutschein-Code wird dir direkt per E-Mail zugestellt.</p>
+  </main>
+  <script src="script.js"></script>
+</body>
+</html>
