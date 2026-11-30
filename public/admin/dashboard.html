@@ -1,0 +1,73 @@
+<!DOCTYPE html>
+<html lang="de">
+<head>
+  <title>Dashboard – Trattoria Aurelia</title>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <meta name="robots" content="noindex, nofollow" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="../style.css" />
+  <link rel="stylesheet" href="admin.css" />
+</head>
+<body hidden>
+  <header class="topbar">
+    <div>
+      <p class="eyebrow">TRATTORIA AURELIA</p>
+      <p class="topbar-title">Mitarbeiterbereich</p>
+    </div>
+    <button id="logout-button" type="button" class="ghost">Abmelden</button>
+  </header>
+
+  <main class="dash">
+    <section class="card">
+      <span class="badge">MARKETING</span>
+      <h2>Marketingkampagne erstellen</h2>
+      <p class="muted">Schreibe eine E-Mail an alle Gäste, die sich für Aktionen angemeldet haben.</p>
+
+      <div class="campaign">
+        <form id="campaign-form" novalidate>
+          <div class="field-head">
+            <label for="betreff">Betreff</label>
+            <span id="betreff-count" class="count">0 / 120</span>
+          </div>
+          <input id="betreff" name="betreff" type="text" maxlength="120" required />
+
+          <div class="field-head">
+            <label for="nachricht">Nachricht</label>
+            <span id="nachricht-count" class="count">0 / 2000</span>
+          </div>
+          <textarea id="nachricht" name="nachricht" rows="9" maxlength="2000" required></textarea>
+
+          <p id="campaign-status" class="status" role="alert" hidden></p>
+          <button id="send-button" type="submit">Kampagne versenden</button>
+        </form>
+
+        <aside class="preview" aria-label="E-Mail-Vorschau">
+          <p class="preview-label">VORSCHAU</p>
+          <div class="mail">
+            <p class="mail-from">Von: Trattoria Aurelia</p>
+            <p id="preview-subject" class="mail-subject"></p>
+            <div class="mail-line"></div>
+            <p id="preview-body" class="mail-body"></p>
+          </div>
+        </aside>
+      </div>
+    </section>
+  </main>
+
+  <dialog id="confirm-dialog" aria-labelledby="confirm-title">
+    <h3 id="confirm-title">Kampagne versenden</h3>
+    <p>Möchtest du diese Kampagne wirklich an alle angemeldeten Empfänger versenden?</p>
+    <div class="dialog-actions">
+      <button id="confirm-cancel" type="button" class="ghost">Abbrechen</button>
+      <button id="confirm-send" type="button">Ja, versenden</button>
+    </div>
+  </dialog>
+
+  <script src="config.js"></script>
+  <script src="session.js"></script>
+  <script src="dashboard.js"></script>
+</body>
+</html>

@@ -73,7 +73,15 @@ export function Index() {
   }
 
   return (
-    <main className="min-h-screen bg-background px-4 py-10 font-sans text-foreground">
+    <main className="relative min-h-screen bg-background px-4 py-10 font-sans text-foreground">
+      {/* Static staff area (public/admin), not an app route — hence a plain link. */}
+      <a href="/admin/index.html" aria-label="Mitarbeiterbereich" title="Mitarbeiterbereich"
+        className="absolute right-4 top-4 grid size-9 place-items-center rounded-full border border-border text-primary transition-colors hover:border-primary focus-visible:border-primary focus-visible:outline-hidden">
+        <svg viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" aria-hidden="true">
+          <circle cx="12" cy="8" r="4" />
+          <path d="M4 20.5c1.2-3.6 4.3-5.5 8-5.5s6.8 1.9 8 5.5" />
+        </svg>
+      </a>
       <div className="mx-auto max-w-md">
         <header className="text-center">
           <p className="font-display text-sm tracking-[0.4em] text-primary">WILLKOMMEN IM</p>
