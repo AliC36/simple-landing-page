@@ -33,3 +33,4 @@ use the editor.
 - The staff area is static vanilla HTML/CSS/JS in docs/admin/, mirrored byte-for-byte in public/admin/; the React landing page only links to it. Why: GitHub Pages serves it with no build.
 - Admin webhook URLs live only in admin/config.js; never put a PIN, secret or customer data in frontend files, and never fake a successful login or send. Why: the files are public, authorisation happens in n8n via the session token.
 - Keep fixed campaign email content in separate static elements outside the message textarea and preview-body update target. Why: preview updates and form submission must operate only on the editable campaign message.
+- Email-preview styles live in admin/email-preview.css, scoped under `.mail`; bump the `?v=` query on the admin stylesheet links in dashboard.html whenever admin CSS changes. Why: GitHub Pages and browsers cache CSS, so a new page with an old stylesheet renders the preview unstyled.

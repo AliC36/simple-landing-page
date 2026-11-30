@@ -38,35 +38,6 @@ button:disabled { opacity: .6; cursor: default; }
 }
 @keyframes spin { to { transform: rotate(360deg); } }
 
-.preview { margin-top: 1.5rem; }
-.preview-label { font-size: .75rem; letter-spacing: .2em; color: var(--gold); margin-bottom: .75rem; }
-.mail {
-  --email-dark: #211B16; --email-cream: #FFFAF2; --email-gold: #D7A552;
-  --email-ink: #342A22; --email-muted: #C4BCAE; --email-placeholder: #766858;
-  width: 100%; max-width: 600px; margin: 0 auto; background: var(--email-cream);
-  color: var(--email-ink); overflow-wrap: anywhere; border-radius: .5rem; overflow: hidden;
-}
-.mail-header { background: var(--email-dark); color: var(--email-cream); text-align: center; padding: 1.75rem 1.25rem 0; }
-.mail-logo { display: block; width: min(100%, 340px); height: auto; margin: 0 auto; }
-.mail-subtitle { color: var(--email-gold); font-size: .6875rem; letter-spacing: .16em; line-height: 1.6; margin: .25rem 0 1.5rem; }
-.mail-divider { height: 1px; background: var(--email-gold); }
-.mail-content { padding: 2rem 1.5rem; }
-.mail-label { color: var(--email-gold); font-size: .6875rem; font-weight: 700; letter-spacing: .08em; line-height: 1.6; margin-bottom: .75rem; }
-.mail-subject { font-family: Georgia, "Times New Roman", serif; font-size: 1.75rem; font-weight: 400; line-height: 1.3; margin-bottom: 1.5rem; }
-.mail-body { white-space: pre-wrap; line-height: 1.6; }
-.mail-greeting { line-height: 1.6; margin-bottom: .75rem; }
-.mail-closing { line-height: 1.6; margin-top: 1.5rem; }
-.mail-footer { background: var(--email-dark); color: var(--email-cream); text-align: center; padding: 1.75rem 1.5rem; }
-.mail-footer-heading { font-family: Georgia, "Times New Roman", serif; font-size: 1.5rem; font-weight: 400; line-height: 1.3; }
-.mail-app-link { display: inline-block; max-width: 100%; color: var(--email-gold); border: 1px solid var(--email-gold); border-radius: .25rem; text-decoration: none; font-size: .875rem; font-weight: 600; padding: .75rem 1.5rem; margin: 1rem 0 1.5rem; }
-.mail-app-link:hover, .mail-app-link:focus-visible { background: var(--email-gold); color: var(--email-dark); }
-.mail-app-link:focus-visible { outline: 2px solid var(--email-cream); outline-offset: 3px; }
-.mail-restaurant { font-family: Georgia, "Times New Roman", serif; font-size: 1.125rem; line-height: 1.5; }
-.mail-tagline { font-size: .75rem; color: var(--email-muted); line-height: 1.6; margin-top: .25rem; }
-.mail-unsubscribe { font-size: .6875rem; color: var(--email-muted); line-height: 1.7; margin-top: 1.5rem; }
-.mail-copyright { font-size: .625rem; color: var(--email-muted); line-height: 1.6; margin-top: 1rem; }
-.mail .placeholder { color: var(--email-placeholder); font-style: italic; }
-
 dialog {
   margin: auto; max-width: min(26rem, calc(100vw - 2rem)); background: var(--card); color: var(--text);
   border: 1px solid var(--border); border-radius: 1.25rem; padding: 1.75rem;

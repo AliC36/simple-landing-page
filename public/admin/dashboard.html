@@ -9,7 +9,8 @@
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
   <link rel="stylesheet" href="../style.css" />
-  <link rel="stylesheet" href="admin.css" />
+  <link rel="stylesheet" href="admin.css?v=3" />
+  <link rel="stylesheet" href="email-preview.css?v=3" />
 </head>
 <body hidden>
   <header class="topbar">
@@ -50,13 +51,13 @@
           <p class="preview-label">VORSCHAU</p>
           <div class="mail">
             <header class="mail-header">
-              <img class="mail-logo" src="../assets/logo-email.png" alt="Trattoria Aurelia" width="1271" height="299" />
+              <img class="mail-logo" src="../assets/logo-email.png" alt="Trattoria Aurelia" width="220" height="52" />
               <p class="mail-subtitle">RISTORANTE ITALIANO</p>
-              <div class="mail-divider"></div>
             </header>
             <div class="mail-content">
               <p class="mail-label">EXKLUSIV FÜR UNSERE GÄSTE</p>
               <h3 id="preview-subject" class="mail-subject"></h3>
+              <div class="mail-accent"></div>
               <p class="mail-greeting">Hallo [Name],</p>
               <p id="preview-body" class="mail-body"></p>
               <p class="mail-closing">Herzliche Grüße,<br />Dein Trattoria-Aurelia-Team</p>

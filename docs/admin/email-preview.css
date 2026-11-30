@@ -1,0 +1,44 @@
+/* E-Mail-Vorschau im Dashboard. Eigene Datei, damit die Regeln unabhängig von admin.css geladen werden. */
+.preview { margin-top: 1.5rem; min-width: 0; max-width: 100%; }
+.preview-label { font-size: .75rem; letter-spacing: .2em; color: var(--gold, #D7A552); margin-bottom: .75rem; }
+
+.mail, .mail * { box-sizing: border-box; }
+.mail {
+  --email-dark: #211B16; --email-cream: #FFFAF2; --email-gold: #D7A552;
+  --email-ink: #342A22; --email-muted: #C4BCAE; --email-placeholder: #766858;
+  display: block; width: 100%; max-width: 600px; min-width: 0; margin: 0 auto;
+  background: var(--email-cream); color: var(--email-ink);
+  font-family: Inter, Arial, Helvetica, sans-serif; font-size: 16px; line-height: 1.6;
+  border-radius: 12px; overflow: hidden; overflow-wrap: anywhere;
+}
+.mail p, .mail h3 { margin: 0; padding: 0; }
+
+.mail .mail-header {
+  display: block; background: var(--email-dark); color: var(--email-cream); text-align: center;
+  padding: 32px 24px; border-bottom: 3px solid var(--email-gold);
+}
+.mail .mail-logo { display: block; width: 100%; max-width: 220px; height: auto; margin: 0 auto; border: 0; }
+.mail .mail-subtitle { color: var(--email-gold); font-size: 11px; letter-spacing: .16em; line-height: 1.6; margin-top: 12px; }
+
+.mail .mail-content { background: var(--email-cream); color: var(--email-ink); padding: 32px 24px; }
+.mail .mail-label { color: var(--email-gold); font-size: 11px; font-weight: 700; letter-spacing: .08em; line-height: 1.6; margin-bottom: 12px; }
+.mail .mail-subject { font-family: Georgia, "Times New Roman", serif; font-size: 28px; font-weight: 400; line-height: 1.3; color: var(--email-ink); }
+.mail .mail-accent { width: 48px; height: 2px; background: var(--email-gold); margin: 20px 0 24px; }
+.mail .mail-greeting { line-height: 1.6; margin-bottom: 16px; }
+.mail .mail-body { white-space: pre-wrap; line-height: 1.6; }
+.mail .mail-closing { line-height: 1.6; margin-top: 24px; }
+
+.mail .mail-footer { display: block; background: var(--email-dark); color: var(--email-cream); text-align: center; padding: 32px 24px; }
+.mail .mail-footer-heading { font-family: Georgia, "Times New Roman", serif; font-size: 24px; font-weight: 400; line-height: 1.3; color: var(--email-cream); }
+.mail a.mail-app-link, .mail a.mail-app-link:visited {
+  display: inline-block; max-width: 100%; background: transparent; color: var(--email-gold);
+  border: 1px solid var(--email-gold); border-radius: 4px; text-decoration: none;
+  font-size: 14px; font-weight: 600; line-height: 1.4; padding: 12px 24px; margin: 16px 0 24px;
+}
+.mail a.mail-app-link:hover, .mail a.mail-app-link:focus-visible { background: var(--email-gold); color: var(--email-dark); }
+.mail a.mail-app-link:focus-visible { outline: 2px solid var(--email-cream); outline-offset: 3px; }
+.mail .mail-restaurant { font-family: Georgia, "Times New Roman", serif; font-size: 18px; line-height: 1.5; color: var(--email-gold); }
+.mail .mail-tagline { font-size: 12px; color: var(--email-muted); line-height: 1.6; margin-top: 4px; }
+.mail .mail-unsubscribe { font-size: 11px; color: var(--email-muted); line-height: 1.7; margin-top: 24px; }
+.mail .mail-copyright { font-size: 10px; color: var(--email-muted); line-height: 1.6; margin-top: 16px; }
+.mail .placeholder { color: var(--email-placeholder); font-style: italic; }
