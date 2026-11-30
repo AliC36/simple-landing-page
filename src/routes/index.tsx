@@ -1,5 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useState, type FormEvent } from "react";
+import { Button } from "@/components/ui/button";
 
 export const Route = createFileRoute("/")({
   head: () => ({
@@ -18,10 +19,41 @@ export const Route = createFileRoute("/")({
 function Index() {
   const [done, setDone] = useState(false);
   const [name, setName] = useState("");
+  const [sending, setSending] = useState(false);
+  const [error, setError] = useState("");
 
-  function onSubmit(e: FormEvent<HTMLFormElement>) {
+  async function onSubmit(e: FormEvent<HTMLFormElement>) {
     e.preventDefault();
-    setDone(true);
+    if (sending) return;
+    const form = e.currentTarget;
+    const values = new FormData(form);
+    const firstName = name.trim();
+    const email = String(values.get("email") ?? "").trim();
+    if (!firstName) {
+      setError("Bitte gib deinen Vornamen ein.");
+      return;
+    }
+    setError("");
+    setSending(true);
+    const controller = new AbortController();
+    const timeout = setTimeout(() => controller.abort(), 30000);
+    try {
+      const response = await fetch("https://calp.app.n8n.cloud/webhook/2e39e36f-f697-453d-9938-86cd945064cb", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ Vorname: firstName, Email: email }),
+        signal: controller.signal,
+      });
+      if (!response.ok) throw new Error(`Webhook HTTP ${response.status}`);
+      form.reset();
+      setName("");
+      setDone(true);
+    } catch {
+      setError("Das Senden hat leider nicht geklappt. Bitte versuche es erneut.");
+    } finally {
+      clearTimeout(timeout);
+      setSending(false);
+    }
   }
 
   return (
@@ -38,10 +70,10 @@ function Index() {
             GRATIS-VORSPEISE
           </span>
           {done ? (
-            <div className="mt-5">
+            <div className="mt-5" role="status" aria-live="polite">
               <h2 className="font-display text-2xl leading-snug">Grazie{name ? `, ${name}` : ""}!</h2>
               <p className="mt-3 text-muted-foreground">
-                Dein Gutschein ist unterwegs – schau gleich in dein E-Mail-Postfach.
+                Vielen Dank! Dein Gutschein wird jetzt erstellt und an deine E-Mail-Adresse geschickt.
               </p>
             </div>
           ) : (
@@ -49,7 +81,7 @@ function Index() {
               <h2 className="mt-5 font-display text-2xl leading-snug">
                 Schön, dass du heute bei uns am Tisch sitzt – sichere dir jetzt deine Gratis-Vorspeise!
               </h2>
-              <form onSubmit={onSubmit} className="mt-6 space-y-5">
+              <form onSubmit={onSubmit} aria-busy={sending} className="mt-6 space-y-5">
                 <div>
                   <label htmlFor="vorname" className="text-sm font-medium">Vorname</label>
                   <input id="vorname" required value={name} onChange={(e) => setName(e.target.value)}
@@ -57,7 +89,7 @@ function Index() {
                 </div>
                 <div>
                   <label htmlFor="email" className="text-sm font-medium">E-Mail</label>
-                  <input id="email" type="email" required
+                  <input id="email" name="email" type="email" required
                     className="mt-2 w-full rounded-2xl border border-input bg-background px-4 py-3.5 outline-hidden focus:border-primary" />
                 </div>
                 <label className="flex gap-3 text-sm text-muted-foreground">
@@ -67,10 +99,11 @@ function Index() {
                     Aktionen des Restaurants informiert zu werden. Abmeldung jederzeit möglich.
                   </span>
                 </label>
-                <button type="submit"
-                  className="w-full rounded-2xl bg-primary py-4 text-lg font-semibold text-primary-foreground transition-opacity hover:opacity-90">
-                  Gutschein jetzt sichern
-                </button>
+                {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+                <Button type="submit" disabled={sending}
+                  className="h-auto w-full rounded-2xl py-4 text-lg font-semibold transition-opacity hover:opacity-90">
+                  {sending ? "Wird gesendet..." : "Gutschein jetzt sichern"}
+                </Button>
               </form>
             </>
           )}

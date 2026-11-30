@@ -35,14 +35,14 @@
             <span>Ich möchte meinen Gutschein per E-Mail erhalten und bin einverstanden, gelegentlich über Aktionen des Restaurants informiert zu werden. Abmeldung jederzeit möglich.</span>
           </label>
 
-          <p id="error" class="error" hidden></p>
+          <p id="error" class="error" role="alert" hidden></p>
           <button type="submit">Gutschein jetzt sichern</button>
         </form>
       </div>
 
-      <div id="thanks-view" hidden>
+      <div id="thanks-view" role="status" aria-live="polite" hidden>
         <h2 id="thanks-title">Grazie!</h2>
-        <p class="muted">Dein Gutschein ist unterwegs – schau gleich in dein E-Mail-Postfach.</p>
+        <p class="muted">Vielen Dank! Dein Gutschein wird jetzt erstellt und an deine E-Mail-Adresse geschickt.</p>
       </div>
     </section>
 
