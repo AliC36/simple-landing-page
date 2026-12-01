@@ -1,0 +1,72 @@
+:root {
+  --bg: #211B16;
+  --card: #2a231d;
+  --line: #40362d;
+  --text: #f5efe3;
+  --muted: #c4bcae;
+  --gold: #D7A552;
+  --green: #5fbf7f;
+  --red: #e2685a;
+}
+* { box-sizing: border-box; margin: 0; padding: 0; }
+[hidden] { display: none !important; }
+body {
+  background: var(--bg); color: var(--text);
+  font-family: "Inter", system-ui, sans-serif; min-height: 100vh; line-height: 1.5;
+}
+.redeem { max-width: 26rem; margin: 0 auto; padding: 2.5rem 1rem 2rem; text-align: center; }
+.redeem-logo { width: 220px; max-width: 70%; height: auto; }
+.redeem-sub { color: var(--gold); font-size: .7rem; letter-spacing: .35em; margin-top: .75rem; }
+.redeem-card {
+  margin-top: 2rem; background: var(--card); border: 1px solid var(--line);
+  border-radius: 1.5rem; padding: 2rem 1.5rem; box-shadow: 0 25px 50px -12px rgba(0,0,0,.5);
+}
+h1 { font-family: "Playfair Display", Georgia, serif; font-size: 1.75rem; font-weight: 600; line-height: 1.25; }
+.status {
+  display: inline-flex; align-items: center; gap: .5rem; margin-top: 1rem;
+  font-size: .875rem; font-weight: 600; padding: .35rem .9rem; border-radius: 999px;
+}
+.status-ok { color: var(--green); background: rgba(95,191,127,.12); border: 1px solid rgba(95,191,127,.35); }
+.status-dot { width: .5rem; height: .5rem; border-radius: 50%; background: currentColor; }
+.code-label { margin-top: 1.75rem; color: var(--muted); font-size: .7rem; letter-spacing: .2em; text-transform: uppercase; }
+.code {
+  margin-top: .5rem; padding: .9rem 1rem; border: 1px dashed var(--gold); border-radius: 1rem;
+  color: var(--gold); font-size: 1.5rem; font-weight: 700; letter-spacing: .12em; overflow-wrap: anywhere;
+}
+.redeem-button {
+  width: 100%; margin-top: 1.75rem; background: var(--gold); color: var(--bg);
+  border: 1px solid var(--gold); border-radius: 1rem; padding: 1rem;
+  font-family: inherit; font-size: 1.125rem; font-weight: 600; cursor: pointer; transition: opacity .2s;
+}
+.redeem-button:hover { opacity: .9; }
+.redeem-button:focus-visible { outline: 2px solid var(--text); outline-offset: 3px; }
+.redeem-button:disabled { opacity: .55; cursor: wait; }
+.redeem-button-outline { background: transparent; color: var(--gold); }
+.redeem-error { margin-top: .9rem; color: var(--red); font-size: .875rem; }
+.redeem-notice { margin-top: 1.25rem; color: var(--muted); font-size: .875rem; }
+.redeem-text { margin-top: 1rem; color: var(--muted); }
+.when { margin-top: 1.25rem; display: flex; flex-direction: column; gap: .15rem; font-variant-numeric: tabular-nums; }
+.when-date { font-size: 1.5rem; font-weight: 600; }
+.when-time { font-size: 2.25rem; font-weight: 700; color: var(--gold); }
+.when-small { margin-top: .5rem; }
+.when-small .when-date { font-size: 1.25rem; }
+.when-small .when-time { font-size: 1.5rem; }
+.mark { width: 6rem; height: 6rem; margin-bottom: 1.25rem; fill: none; stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; }
+.mark-ok { stroke: var(--green); }
+.mark-bad { stroke: var(--red); width: 4.5rem; height: 4.5rem; }
+.mark-ok circle { stroke-dasharray: 277; stroke-dashoffset: 277; animation: draw .6s ease-out forwards; }
+.mark-ok path { stroke-dasharray: 64; stroke-dashoffset: 64; animation: draw .4s .5s ease-out forwards; }
+.mark-ok { animation: pop .35s .85s ease-out; }
+@keyframes draw { to { stroke-dashoffset: 0; } }
+@keyframes pop { 50% { transform: scale(1.08); } }
+.spinner {
+  width: 2.5rem; height: 2.5rem; margin: 0 auto; border-radius: 50%;
+  border: 3px solid var(--line); border-top-color: var(--gold); animation: spin .8s linear infinite;
+}
+@keyframes spin { to { transform: rotate(360deg); } }
+.redeem-foot { margin-top: 1.5rem; color: var(--muted); font-size: .8rem; }
+@media (min-width: 480px) { .redeem-card { padding: 2.5rem 2rem; } h1 { font-size: 2rem; } }
+@media (prefers-reduced-motion: reduce) {
+  .mark-ok, .mark-ok circle, .mark-ok path { animation: none; stroke-dashoffset: 0; }
+  .spinner { animation-duration: 2s; }
+}
