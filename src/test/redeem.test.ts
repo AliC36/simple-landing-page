@@ -42,9 +42,12 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
   const view = (name: string) => el(`[data-view="${name}"]`);
   const shows = (name: string) => vi.waitFor(() => expect(visible()).toEqual([name]));
 
-  it("ships with empty webhook placeholders and invents no URL", () => {
+  it("uses the two production webhooks", () => {
     new Function(read("config.js"))();
-    expect(redeemWindow.AURELIA_REDEEM_CONFIG).toEqual({ STATUS_WEBHOOK_URL: "", REDEEM_WEBHOOK_URL: "" });
+    expect(redeemWindow.AURELIA_REDEEM_CONFIG).toEqual({
+      STATUS_WEBHOOK_URL: "https://calp.app.n8n.cloud/webhook/restaurant-voucher-status",
+      REDEEM_WEBHOOK_URL: "https://calp.app.n8n.cloud/webhook/restaurant-voucher-redeem",
+    });
   });
 
   it("sends nothing while the webhooks are not configured", () => {
@@ -65,7 +68,7 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
   });
 
   it("only asks for the status on opening and never redeems automatically", async () => {
-    const fetchMock = vi.fn().mockResolvedValue(reply(200, { status: "valid", code: "AURELIA-1234" }));
+    const fetchMock = vi.fn().mockResolvedValue(reply(200, { status: "available", code: "AURELIA-1234" }));
     vi.stubGlobal("fetch", fetchMock);
     load("?token=tok-1");
     await shows("valid");
@@ -82,7 +85,7 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
   it("redeems only after the click, disables the button meanwhile and shows the backend time", async () => {
     let finish: (value: unknown) => void = () => {};
     const fetchMock = vi.fn()
-      .mockResolvedValueOnce(reply(200, { status: "valid", code: "AURELIA-1234" }))
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }))
       .mockReturnValueOnce(new Promise((resolve) => { finish = resolve; }));
     vi.stubGlobal("fetch", fetchMock);
     load("?token=tok-1");
@@ -113,7 +116,7 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
     ["a server error", reply(500, null)],
   ])("never shows a successful redemption for %s", async (_name, answer) => {
     vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce(reply(200, { status: "valid", code: "AURELIA-1234" }))
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }))
       .mockResolvedValue(answer));
     load("?token=tok-1");
     await shows("valid");
@@ -125,7 +128,7 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
 
   it("lets the guest try again after a failed redemption request", async () => {
     vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce(reply(200, { status: "valid", code: "AURELIA-1234" }))
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }))
       .mockRejectedValueOnce(new Error("offline")));
     load("?token=tok-1");
     await shows("valid");
@@ -150,7 +153,7 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
 
   it("shows already redeemed when the redemption is rejected with 409", async () => {
     vi.stubGlobal("fetch", vi.fn()
-      .mockResolvedValueOnce(reply(200, { status: "valid", code: "AURELIA-1234" }))
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }))
       .mockResolvedValueOnce(reply(409, { success: false, status: "redeemed", redeemedAt })));
     load("?token=tok-1");
     await shows("valid");
@@ -159,8 +162,62 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
     expect(view("redeemed").textContent).toContain("19:42:07 Uhr");
   });
 
+  it("shows already redeemed with the backend's own date and time for already_redeemed", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(
+      reply(409, { success: false, status: "already_redeemed", code: "AURELIA-1234", date: "30.11.2026", time: "21:05:09" })));
+    load("?token=tok-1");
+    await shows("redeemed");
+    const text = view("redeemed").textContent ?? "";
+    expect(text).toContain("Bereits eingelöst");
+    expect(text).toContain("30.11.2026");
+    expect(text).toContain("21:05:09 Uhr");
+    expect(el<HTMLButtonElement>("#redeem-button").hidden).toBe(true);
+  });
+
+  it("never shows the success screen on opening, even if the status reply says redeemed", async () => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(reply(200, { success: true, status: "redeemed", redeemedAt })));
+    load("?token=tok-1");
+    await shows("redeemed");
+  });
+
+  it("shows already redeemed when the click is answered with already_redeemed", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }))
+      .mockResolvedValueOnce(reply(409, { success: false, status: "already_redeemed", date: "30.11.2026", time: "21:05:09" })));
+    load("?token=tok-1");
+    await shows("valid");
+    el<HTMLButtonElement>("#redeem-button").click();
+    await shows("redeemed");
+    expect(view("redeemed").textContent).toContain("21:05:09 Uhr");
+    expect(el<HTMLButtonElement>("#redeem-button").hidden).toBe(true);
+  });
+
+  it("shows the backend's date and time fields on the success screen", async () => {
+    vi.stubGlobal("fetch", vi.fn()
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }))
+      .mockResolvedValueOnce(reply(200, { success: true, status: "redeemed", code: "AURELIA-1234", date: "01.12.2026", time: "19:42:07" })));
+    load("?token=tok-1");
+    await shows("valid");
+    el<HTMLButtonElement>("#redeem-button").click();
+    await shows("success");
+    expect(view("success").textContent).toContain("01.12.2026");
+    expect(view("success").textContent).toContain("19:42:07 Uhr");
+    expect(el<HTMLButtonElement>("#redeem-button").hidden).toBe(true);
+  });
+
+  it.each([
+    ["status error", reply(200, { success: false, status: "error", message: "x" })],
+    ["a server error", reply(500, null)],
+  ])("shows the technical error with a re-check button for %s", async (_name, answer) => {
+    vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer));
+    load("?token=tok-1");
+    await shows("error");
+    expect(view("error").querySelector("#retry-button")).not.toBeNull();
+  });
+
   it.each([
     ["HTTP 404", reply(404, null)],
+    ["HTTP 404 with a JSON body", reply(404, { success: false, status: "invalid" })],
     ["status invalid", reply(200, { status: "invalid" })],
   ])("shows the invalid message for %s", async (_name, answer) => {
     vi.stubGlobal("fetch", vi.fn().mockResolvedValue(answer));
@@ -171,7 +228,7 @@ describe.each(["public", "docs"])("%s voucher redemption page", (folder) => {
   it("asks the backend again when the status could not be loaded", async () => {
     const fetchMock = vi.fn()
       .mockRejectedValueOnce(new Error("offline"))
-      .mockResolvedValueOnce(reply(200, { status: "valid", code: "AURELIA-1234" }));
+      .mockResolvedValueOnce(reply(200, { status: "available", code: "AURELIA-1234" }));
     vi.stubGlobal("fetch", fetchMock);
     load("?token=tok-1");
     await shows("error");

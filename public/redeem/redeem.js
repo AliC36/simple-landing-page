@@ -24,22 +24,36 @@
     return data && typeof data.code === "string" ? data.code.trim() : "";
   }
 
+  function textOf(data, key) {
+    return data && typeof data[key] === "string" ? data[key].trim() : "";
+  }
+
+  function withUhr(time) {
+    return /^\d{1,2}:\d{2}(:\d{2})?$/.test(time) ? time + " Uhr" : time;
+  }
+
   // Datum und Uhrzeit stammen immer aus n8n; ohne gültigen Wert wird nichts angezeigt.
+  // Vorrang haben die fertigen Felder "date" und "time" (mit Sekunden), sonst "redeemedAt".
   function whenOf(data) {
-    var raw = data && typeof data.redeemedAt === "string" ? data.redeemedAt.trim() : "";
-    if (!raw) return null;
-    var date = new Date(raw);
-    if (isNaN(date.getTime())) return null;
-    var parts = {};
-    new Intl.DateTimeFormat("de-DE", {
-      timeZone: "Europe/Berlin", hourCycle: "h23",
-      day: "2-digit", month: "2-digit", year: "numeric",
-      hour: "2-digit", minute: "2-digit", second: "2-digit"
-    }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
-    return {
-      date: parts.day + "." + parts.month + "." + parts.year,
-      time: parts.hour + ":" + parts.minute + ":" + parts.second + " Uhr"
-    };
+    var day = textOf(data, "date");
+    var time = textOf(data, "time");
+    if (day && /\d{1,2}:\d{2}:\d{2}/.test(time)) return { date: day, time: withUhr(time) };
+    var raw = textOf(data, "redeemedAt");
+    var date = raw ? new Date(raw) : null;
+    if (date && !isNaN(date.getTime())) {
+      var parts = {};
+      new Intl.DateTimeFormat("de-DE", {
+        timeZone: "Europe/Berlin", hourCycle: "h23",
+        day: "2-digit", month: "2-digit", year: "numeric",
+        hour: "2-digit", minute: "2-digit", second: "2-digit"
+      }).formatToParts(date).forEach(function (part) { parts[part.type] = part.value; });
+      return {
+        date: parts.day + "." + parts.month + "." + parts.year,
+        time: parts.hour + ":" + parts.minute + ":" + parts.second + " Uhr"
+      };
+    }
+    if (day && time) return { date: day, time: withUhr(time) };
+    return null;
   }
 
   function fill(attribute, value) {
@@ -85,12 +99,14 @@
     try {
       var result = await post(config.STATUS_WEBHOOK_URL);
       var state = stateOf(result.data);
-      if (result.status === 404 || (result.status === 200 && state === "invalid")) {
+      // Die Antwort wird auch bei HTTP 404 und 409 ausgewertet.
+      if (state === "redeemed" || state === "already_redeemed" || (!state && result.status === 409)) {
+        // Beim Öffnen wurde nichts eingelöst – also immer "Bereits eingelöst".
+        showRedeemed(whenOf(result.data));
+      } else if (state === "invalid" || (!state && result.status === 404)) {
         lock();
         show("invalid");
-      } else if (result.status === 200 && state === "redeemed") {
-        showRedeemed(whenOf(result.data));
-      } else if (result.status === 200 && state === "valid" && codeOf(result.data)) {
+      } else if (result.status === 200 && (state === "available" || state === "valid") && codeOf(result.data)) {
         fill("data-code", codeOf(result.data));
         redeemError.hidden = true;
         button.hidden = false;
@@ -124,11 +140,11 @@
         fill("data-date", when.date);
         fill("data-time", when.time);
         show("success");
-      } else if (result.status === 409 || (result.status === 200 && state === "redeemed")) {
+      } else if (state === "already_redeemed" || state === "redeemed" || (!state && result.status === 409)) {
         finished = true;
         if (when) showRedeemed(when);
         else { lock(); await loadStatus(); }
-      } else if (result.status === 404 || (result.status === 200 && state === "invalid")) {
+      } else if (state === "invalid" || (!state && result.status === 404)) {
         finished = true;
         lock();
         show("invalid");
